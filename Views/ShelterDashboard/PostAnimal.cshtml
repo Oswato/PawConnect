@@ -1,0 +1,88 @@
+﻿@{
+    ViewBag.Title = "Post Animal for Adoption";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="mb-4">➕ Post Animal for Adoption</h2>
+                    <p class="text-muted mb-4">Add a new animal to your shelter's adoption list</p>
+
+                    @if (!string.IsNullOrEmpty(ViewBag.Message))
+                    {
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            @ViewBag.Message
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @using (Html.BeginForm("PostAnimal", "ShelterDashboard", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            @Html.Label("Animal Name", new { @class = "form-label" })
+                            <input type="text" name="petName" class="form-control" placeholder="Enter animal's name" required />
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Animal Type", new { @class = "form-label" })
+                            <select name="petType" class="form-select" required>
+                                <option value="">-- Select Animal Type --</option>
+                                <option value="Dog">🐕 Dog</option>
+                                <option value="Cat">🐱 Cat</option>
+                                <option value="Bird">🐦 Bird</option>
+                                <option value="Fish">🐠 Fish</option>
+                                <option value="Bunny">🐰 Bunny</option>
+                                <option value="Other">❓ Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Breed", new { @class = "form-label" })
+                            <input type="text" name="breed" class="form-control" placeholder="Enter breed" />
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Age (in years)", new { @class = "form-label" })
+                            <input type="number" name="age" class="form-control" placeholder="Enter age" />
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Description", new { @class = "form-label" })
+                            <textarea name="description" class="form-control" placeholder="Describe the animal (temperament, health, special needs, etc.)" rows="5" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Location", new { @class = "form-label" })
+                            <input type="text" name="location" class="form-control" placeholder="Shelter location or city" />
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Number Available", new { @class = "form-label" })
+                            <input type="number" name="availableCount" class="form-control" placeholder="How many of this animal are available?" min="1" required />
+                            <small class="text-muted">Enter the quantity of this animal available for adoption</small>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Upload Photo", new { @class = "form-label" })
+                            <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                            <small class="text-muted">Upload a clear photo of the animal (PNG, JPG)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="submit" value="Post Animal" class="btn btn-success w-100" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="mt-3">
+                @Html.ActionLink("← Back to Dashboard", "Index", "ShelterDashboard", null, new { @class = "btn btn-outline-secondary" })
+            </div>
+        </div>
+    </div>
+</div>

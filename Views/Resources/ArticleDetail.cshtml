@@ -1,0 +1,19 @@
+﻿@model Article
+@{
+    ViewBag.Title = Model.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <span class="badge bg-warning">@Model.Category</span>
+            <h1 class="mt-3">@Model.Title</h1>
+            <hr />
+
+            <p style="line-height: 1.8; color: #555;">@Html.Raw(Model.Content.Replace("\n", "<br />"))</p>
+
+            <a href="@Url.Action("Index", "Resources")" class="btn btn-outline-secondary mt-4">← Back to Articles</a>
+        </div>
+    </div>
+</div>

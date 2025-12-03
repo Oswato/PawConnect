@@ -1,0 +1,184 @@
+﻿@model PawConnect.Models.Pet
+@{
+    ViewBag.Title = Model.PetName + " - Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .details-container {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .details-body {
+        display: flex;
+        gap: 30px;
+        padding: 40px;
+    }
+
+    .pet-image-section {
+        flex: 1;
+    }
+
+    .pet-image-large {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 12px;
+        background: #f0f0f0;
+    }
+
+    .pet-info-section {
+        flex: 1;
+    }
+
+    .pet-title {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .pet-type-badge {
+        display: inline-block;
+        background: #ffc96d;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .info-group {
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .availability-badge {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .availability-badge.available {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .availability-badge.out {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .owner-info {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .owner-info h5 {
+        margin-bottom: 15px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    (max-width: 768px) {
+        .details-body {
+            flex-direction: column;
+        }
+
+        .pet-image-large {
+            height: 300px;
+        }
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="details-container">
+        <div class="details-body">
+            <!-- Pet Image -->
+            <div class="pet-image-section">
+                <img src="@Model.ImageUrl" alt="@Model.PetName" class="pet-image-large" onerror="this.src='/Images/default-pet.jpg'" />
+            </div>
+
+            <!-- Pet Information -->
+            <div class="pet-info-section">
+                <h1 class="pet-title">@Model.PetName</h1>
+
+                <div class="pet-type-badge">@Model.PetType</div>
+
+                <div class="info-group">
+                    <div class="info-label">Breed</div>
+                    <div class="info-value">@(string.IsNullOrEmpty(Model.Breed) ? "Not specified" : Model.Breed)</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Age</div>
+                    <div class="info-value">@Model.Age years old</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Location</div>
+                    <div class="info-value">@Model.Location</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Status</div>
+                    <div class="availability-badge @(Model.AvailableCount > 0 ? "available" : "out")">
+                        @if (Model.AvailableCount > 0)
+                        {
+                            <span>✓ @Model.AvailableCount available</span>
+                        }
+                        else
+                        {
+                            <span>✕ Out of Stock</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Description</div>
+                    <div class="info-value">@Model.Description</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Posted</div>
+                    <div class="info-value">@Model.DatePosted.ToString("MMMM dd, yyyy")</div>
+                </div>
+
+                <!-- Owner Information -->
+                @if (!string.IsNullOrEmpty(ViewBag.OwnerName))
+                {
+                    <div class="owner-info">
+                        <h5>📋 Owner Information</h5>
+                        <p><strong>Name:</strong> @ViewBag.OwnerName</p>
+                        <p><strong>Email:</strong> <a href="mailto:@ViewBag.OwnerEmail">@ViewBag.OwnerEmail</a></p>
+                    </div>
+                }
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <a href="@Url.Action("BrowsePets", "AdopterDashboard")" class="btn btn-outline-secondary">← Back to Browse</a>
+                    <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

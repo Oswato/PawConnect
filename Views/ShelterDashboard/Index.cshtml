@@ -1,0 +1,26 @@
+﻿<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card bg-warning text-dark shadow h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-dark text-uppercase mb-1">
+                            Pending Adoption Requests
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold">
+                            @ViewBag.PendingRequests
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-paw fa-2x text-gray-500"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="@Url.Action("AdoptionRequests", "ShelterDashboard")" class="text-dark small stretched-link">
+                    View All Requests →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

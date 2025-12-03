@@ -1,0 +1,202 @@
+﻿@model List<PawConnect.Models.AdminMessage>
+@{
+    ViewBag.Title = "User Messages";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* ... (Your existing CSS styles remain here) ... */
+    .message-card {
+        background: white;
+        border-left: 5px solid #3498db;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .message-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .message-card.unread {
+            background: #ecf0f1;
+            border-left-color: #e74c3c;
+        }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 10px;
+    }
+
+    .message-from {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .message-date {
+        color: #999;
+        font-size: 0.9rem;
+    }
+
+    .message-subject {
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+        color: #2c3e50;
+    }
+
+    .message-preview {
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .message-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .status-pending {
+        background: #f39c12;
+        color: white;
+    }
+
+    .status-progress {
+        background: #3498db;
+        color: white;
+    }
+
+    .status-resolved {
+        background: #27ae60;
+        color: white;
+    }
+</style>
+
+<div class="container mt-5">
+    <h2 class="mb-4">📧 User Messages</h2>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        foreach (var msg in Model.OrderByDescending(m => m.DateSent))
+        {
+            <div class="message-card @(msg.IsRead ? "" : "unread")">
+                <div class="message-header">
+                    <div>
+                        <div class="message-from">@msg.UserName</div>
+                        <div class="message-date">@msg.DateSent.ToString("MMM dd, yyyy - hh:mm tt")</div>
+                    </div>
+                    <span class="status-badge status-@msg.Status.ToLower()">@msg.Status</span>
+                </div>
+
+                <div class="message-subject">@msg.Subject</div>
+
+                <div class="message-preview">@msg.Message.Substring(0, Math.Min(150, msg.Message.Length))...</div>
+
+                <div class="message-footer">
+                    <small class="text-muted">
+                        <strong>Category:</strong> @msg.Category |
+                        <strong>Email:</strong> <a href="mailto:@msg.UserEmail">@msg.UserEmail</a>
+                    </small>
+
+                    
+                    <div class="action-buttons" data-message-id="@msg.Id">
+                        @if (msg.Status.ToLower() == "pending")
+                        {
+                            <button class="btn btn-sm btn-success btn-status-update" data-status="Resolved">Approve</button>
+                            <button class="btn btn-sm btn-danger btn-status-update" data-status="Rejected">Reject</button>
+                        }
+                        <a href="@Url.Action("MessageDetails", "AdminDashboard", new { id = msg.Id })" class="btn btn-sm btn-primary">View & Reply</a>
+                    </div>
+                  
+
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4>No messages yet</h4>
+            <p>There are currently no user messages to moderate.</p>
+        </div>
+    }
+
+    <div class="mt-4">
+        @Html.ActionLink("← Back to Dashboard", "Index", "AdminDashboard", null, new { @class = "btn btn-outline-secondary" })
+    </div>
+</div>
+
+@section scripts {
+    <script>
+    $(document).ready(function () {
+
+       
+        $('.btn-status-update').on('click', function () {
+            var $btn = $(this);
+            var messageId = $btn.closest('.action-buttons').data('message-id');
+            var newStatus = $btn.data('status');
+
+            
+            $btn.prop('disabled', true).text('Updating...');
+
+            $.ajax({
+                url: '@Url.Action("UpdateMessageStatus", "AdminDashboard")',
+                type: 'POST',
+                data: {
+                    id: messageId,
+                    status: newStatus
+                },
+                success: function (response) {
+                    if (response.success) {
+                        
+                        var $card = $btn.closest('.message-card');
+
+                      
+                        var $statusBadge = $card.find('.status-badge');
+                        $statusBadge.text(newStatus);
+
+                       
+                        var statusClass = newStatus.toLowerCase();
+                        if (statusClass === 'resolved' || statusClass === 'rejected') {
+                           
+                            statusClass = 'resolved';
+                        }
+
+                        $statusBadge.removeClass('status-pending status-progress status-resolved').addClass('status-' + statusClass);
+
+                       
+                        $card.removeClass('unread');
+                        $card.css('border-left-color', statusClass === 'resolved' ? '#27ae60' : '#c0392b'); // Use a custom color for Rejected/Resolved
+
+                       
+                        $btn.closest('.action-buttons').find('.btn-status-update').remove();
+
+                        alert(response.message);
+                    } else {
+                        alert("Error updating status: " + response.message);
+                        
+                        $btn.prop('disabled', false).text($btn.data('status'));
+                    }
+                },
+                error: function (xhr, status, error) {
+                    alert('An unexpected error occurred: ' + error);
+                    
+                    $btn.prop('disabled', false).text($btn.data('status'));
+                }
+            });
+        });
+    });
+    </script>
+}

@@ -1,0 +1,98 @@
+﻿@model List<PawConnect.Models.User>
+@{
+    ViewBag.Title = "Shelter Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .shelter-table {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+        .shelter-table table {
+            margin-bottom: 0;
+        }
+
+        .shelter-table thead {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .shelter-table tbody tr {
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+            .shelter-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+    .shelter-name {
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+    }
+
+    .btn-sm {
+        padding: 5px 10px;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="mb-4">
+        <h2>🏥 Shelter Management</h2>
+        <p class="text-muted">Manage registered shelters and their listings</p>
+    </div>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="shelter-table">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Shelter Name</th>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th>Registered Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var shelter in Model)
+                    {
+                        <tr>
+                            <td class="shelter-name">@shelter.FullName</td>
+                            <td><a href="mailto:@shelter.Email">@shelter.Email</a></td>
+                            <td>@shelter.UserName</td>
+                            <td>@shelter.CreatedDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-info btn-sm">👁 View</button>
+                                    <button class="btn btn-warning btn-sm">✏️ Edit</button>
+                                    <button class="btn btn-danger btn-sm" onclick="return confirm('Suspend this shelter?')">🚫 Suspend</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4>No Shelters Registered</h4>
+            <p>There are currently no shelters in the system.</p>
+        </div>
+    }
+
+    <div class="mt-4">
+        @Html.ActionLink("← Back to Dashboard", "Index", "AdminDashboard", null, new { @class = "btn btn-outline-secondary" })
+    </div>
+</div>

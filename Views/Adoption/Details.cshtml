@@ -1,0 +1,122 @@
+﻿@model PawConnect.Models.Pet
+@{
+    ViewBag.Title = Model.PetName + " - Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    @* ... (Existing Pet Display Markup) ... *@
+    <div class="row">
+        @* Left column with image *@
+        <div class="col-md-6">
+            <img src="@Model.ImageUrl" alt="@Model.PetName" class="img-fluid rounded" onerror="this.src='/Images/default-pet.jpg'" style="max-height: 400px; object-fit: cover;" />
+        </div>
+
+        @* Right column with details and action *@
+        <div class="col-md-6">
+            <h1>@Model.PetName</h1>
+            <p class="text-muted">@Model.PetType | @Model.Breed</p>
+
+            @* Owner Info Card (as provided in your original snippet) *@
+            @if (!string.IsNullOrEmpty(ViewBag.OwnerName))
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5>Owner Information</h5>
+                        <p><strong>Name:</strong> @ViewBag.OwnerName</p>
+                        <p><strong>Email:</strong> <a href="mailto:@ViewBag.OwnerEmail">@ViewBag.OwnerEmail</a></p>
+                    </div>
+                </div>
+            }
+
+            @* Adoption Buttons *@
+            @if (Session["UserId"] != null && Model.AvailableCount > 0)
+            {
+                <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#adoptModal">
+                    🐾 Request to Adopt
+                </button>
+            }
+            else if (Session["UserId"] == null)
+            {
+                <a href="@Url.Action("Login", "Account")" class="btn btn-success btn-lg">Login to Adopt</a>
+            }
+            else if (Model.AvailableCount <= 0)
+            {
+                <button class="btn btn-secondary btn-lg" disabled>Out of Stock</button>
+            }
+
+            <a href="@Url.Action("Index", "Adoption")" class="btn btn-outline-secondary ms-2">← Back to Adoption</a>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="adoptModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Request to Adopt @Model.PetName</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Your adoption request will be pending admin approval.</p>
+                <textarea id="adoptMessage" class="form-control" placeholder="Tell us why you'd like to adopt this pet..." rows="5" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitAdoption(@Model.Id)">Submit Request</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @* 🚨 CRITICAL ADDITION: Generates the hidden Anti-Forgery Token field *@
+    @Html.AntiForgeryToken()
+    <script>
+        // Get the token value from the generated hidden field
+        var antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        function submitAdoption(petId) {
+            var message = document.getElementById('adoptMessage').value;
+            if (!message.trim()) {
+                alert('Please enter a message');
+                return;
+            }
+
+            // Construct the request body with all parameters, INCLUDING THE TOKEN
+            var requestBody =
+                '__RequestVerificationToken=' + antiForgeryToken + // ⬅️ CRITICAL FIX: Send the security token
+                '&petId=' + petId +
+                '&message=' + encodeURIComponent(message);
+
+            // Using fetch to call the C# RequestAdoption action
+            fetch('@Url.Action("RequestAdoption", "Adoption")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: requestBody
+            })
+            .then(r => {
+                if (!r.ok) {
+                    // Check for HTTP errors (like 403 Forbidden due to token mismatch)
+                    throw new Error('HTTP status ' + r.status + '. Check server logs for details.');
+                }
+                return r.json();
+            })
+            .then(data => {
+                alert(data.message); // Show success or error message from the C# controller
+                if (data.success) {
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('adoptModal'));
+                    modal.hide();
+                    // Optionally update the page or button here
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+                // This alerts the user if the AJAX call itself fails before C# code runs (e.g., 403 Forbidden)
+                alert('An unexpected error occurred during submission. Error: ' + error.message);
+            });
+        }
+    </script>
+}

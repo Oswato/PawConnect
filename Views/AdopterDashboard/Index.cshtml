@@ -1,0 +1,78 @@
+﻿@{
+    ViewBag.Title = "Adopter Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Welcome, @ViewBag.UserName! 🐾</h1>
+            <p class="text-muted">@ViewBag.Email</p>
+        </div>
+       
+    <div class="row">
+        <!-- Browse Pets Section -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Browse Pets</h5>
+                    <p class="card-text">Find adoptable pets from shelters and individuals</p>
+                    @Html.ActionLink("Browse Available Pets", "BrowsePets", "AdopterDashboard", null, new { @class = "btn btn-primary btn-sm" })
+                </div>
+            </div>
+        </div>
+
+        <!-- Post Your Pet Section -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Post a Pet</h5>
+                    <p class="card-text">Post your pet for adoption</p>
+                    @Html.ActionLink("Post a Pet", "PostPet", "AdopterDashboard", null, new { @class = "btn btn-success btn-sm" })
+                </div>
+            </div>
+        </div>
+
+        <!-- My Pets Section -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">My Pets</h5>
+                    <p class="card-text">Manage your posted pets</p>
+                    @Html.ActionLink("View My Pets", "MyPets", "AdopterDashboard", null, new { @class = "btn btn-info btn-sm" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pet Care Resources -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Pet Care Tips</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Learn about pet health, nutrition, and care</p>
+                    <a href="#" class="btn btn-outline-primary btn-sm">Read Articles</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lost & Found Section -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">🔍 Lost & Found</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Report or search for lost pets in your area</p>
+                    <a href="#" class="btn btn-outline-warning btn-sm">Report Lost Pet</a>
+                    <a href="#" class="btn btn-outline-warning btn-sm">Search Lost Pets</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

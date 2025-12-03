@@ -1,0 +1,55 @@
+﻿@{
+    ViewBag.Title = "Admin Login";
+}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">🔐 Admin Portal</h2>
+                <h5 class="text-center text-muted mb-4">Authorized Access Only</h5>
+
+                @if (!string.IsNullOrEmpty(ViewBag.Message))
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @ViewBag.Message
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <section id="adminLoginForm">
+                    @using (Html.BeginForm("AdminLogin", "Account", FormMethod.Post, new { @class = "", role = "form" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            @Html.Label("Admin Username", new { @class = "form-label" })
+                            @Html.TextBox("adminUsername", null, new { @class = "form-control", placeholder = "Enter admin username", required = "required" })
+                            @Html.ValidationMessage("adminUsername", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Admin Password", new { @class = "form-label" })
+                            @Html.Password("adminPassword", null, new { @class = "form-control", placeholder = "Enter admin password", required = "required" })
+                            @Html.ValidationMessage("adminPassword", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="submit" value="Login as Admin" class="btn btn-danger w-100" />
+                        </div>
+                    }
+                </section>
+
+                <hr />
+
+                <div class="text-center">
+                    <p class="text-muted small">Back to regular login?</p>
+                    @Html.ActionLink("User Login", "Login", "Account", null, new { @class = "btn btn-outline-primary w-100" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

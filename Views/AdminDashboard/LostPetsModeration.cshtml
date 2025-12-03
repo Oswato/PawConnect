@@ -1,0 +1,33 @@
+﻿@model List<PawConnect.Models.LostPet>
+@{
+    ViewBag.Title = "Lost Pets Moderation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4">🔍 Lost Pets Moderation</h2>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        foreach (var pet in Model)
+        {
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>@pet.PetName</h5>
+                    <p>Type: @pet.PetType | Location: @pet.LastSeenLocation</p>
+                    <p>@pet.Description</p>
+                    <a href="#" class="btn btn-sm btn-success">Feature Post</a>
+                    <a href="#" class="btn btn-sm btn-danger">Remove Post</a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">No lost pet reports to moderate.</div>
+    }
+
+    <div class="mt-4">
+        @Html.ActionLink("← Back to Dashboard", "Index", "AdminDashboard", null, new { @class = "btn btn-outline-secondary" })
+    </div>
+</div>

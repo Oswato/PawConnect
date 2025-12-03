@@ -1,0 +1,112 @@
+﻿<!--<!--@model IEnumerable<PawConnect.Models.AdoptionRequest>
+
+@{
+    ViewBag.Title = "My Adoption Requests";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>📋 My Adoption Requests</h1>
+            <p class="text-muted">Track the status of your adoption requests</p>
+        </div>
+        <div class="col-md-4 text-end">
+            @Html.ActionLink("Browse Animals", "BrowseAnimals", "Adopter", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+
+    if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    if (Model != null && Model.Any())
+    {
+        foreach (var request in Model)
+        {
+            <div class="card mb-3 (request.Status == "Pending" ? "border-warning" : request.Status == "Approved" ? "border-success" : "border-danger")">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            if (!string.IsNullOrEmpty(request.Pet.ImageUrl))
+                            
+                                <img src="Url.Content(request.Pet.ImageUrl)" alt="request.Pet.PetName"
+                                     class="img-fluid rounded" style="max-height: 200px; object-fit: cover; width: 100%;" />
+                            }
+                        </div>
+                        <div class="col-md-9">
+                            <h5 class="card-title">
+                                request.Pet.PetName
+                                <span class="badge (request.Status == "Pending" ? "bg-warning text-dark" : request.Status == "Approved" ? "bg-success" : "bg-danger")">
+                                   request.Status
+                                </span>
+                                </h5>
+                                <p class="text-muted mb-2">
+                                    <strong>Shelter:</strong> request.Shelter.UserName
+                                    <br />-->-->
+                                    <!--*<strong>Submitted:</strong> request.DateSubmited.ToString("MMM dd, yyyy hh:mm tt")
+                                </p>*-->    
+
+                            <!--<p class="mb-2"><strong>Your Message:</strong></p>
+                            <p class="card-text">request.Message</p>
+
+                            if (request.Status == "Pending")
+                            {
+                                <div class="alert alert-warning mt-3">
+                                    <i class="bi bi-clock-history"></i> Your request is pending review by the shelter.
+                                </div>
+                            }
+                            else if (request.Status == "Approved")
+                            {
+                                <div class="alert alert-success mt-3">
+                                    <i class="bi bi-check-circle"></i> <strong>Congratulations!</strong> Your adoption request has been approved.
+                                    if (!string.IsNullOrEmpty(request.ShelterResponse))
+                                    {
+                                        <p class="mb-0 mt-2"><strong>Shelter's Message:</strong> request.ShelterResponse</p>
+                                    }
+                                    <small class="text-muted d-block mt-2">Approved on: request.ResponseDate?.ToString("MMM dd, yyyy hh:mm tt")</small>
+                                </div>
+                            }
+                            else if (request.Status == "Rejected")
+                            {
+                                <div class="alert alert-danger mt-3">
+                                    <i class="bi bi-x-circle"></i> Unfortunately, your adoption request was not approved.
+                                    if (!string.IsNullOrEmpty(request.ShelterResponse))
+                                    {
+                                        <p class="mb-0 mt-2"><strong>Reason:</strong> request.ShelterResponse</p>
+                                    }
+                                    <small class="text-muted d-block mt-2">Rejected on: request.ResponseDate?.ToString("MMM dd, yyyy hh:mm tt")</small>
+                                </div>
+                            }
+
+                            <hr />
+                            <p class="mb-0 text-muted">
+                                <strong>Animal:</strong> request.Pet.PetType | request.Pet.Breed | request.Pet.Age years old
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle"></i> You haven't submitted any adoption requests yet.
+            <br />
+            <a href="Url.Action("BrowseAnimals", "Adopter")" class="btn btn-primary mt-3">Browse Available Animals</a>
+        </div>
+    }
+</div>-->

@@ -1,0 +1,286 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <title>@ViewBag.Title - PawConnect</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #ff9d4f !important;
+        }
+
+        .navbar-dark .navbar-nav .nav-link {
+            color: rgba(255,255,255,.7) !important;
+            transition: color 0.3s ease;
+        }
+
+            .navbar-dark .navbar-nav .nav-link:hover {
+                color: #ff9d4f !important;
+            }
+
+        .user-info-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .user-name {
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s ease;
+        }
+
+            .btn-logout:hover {
+                background: #c82333;
+                color: white;
+                text-decoration: none;
+            }
+
+        /* 🔔 NOTIFICATION STYLES (REQUIRED FOR BELL) */
+        .notification-count {
+            background-color: #dc3545; /* Red */
+            color: white;
+            padding: 3px 6px;
+            border-radius: 50%;
+            position: absolute;
+            top: 5px;
+            right: 0px;
+            font-size: 10px;
+            line-height: 1;
+        }
+
+        .unread-notification {
+            background-color: #f5f5f5; /* Light background to draw attention */
+        }
+
+            .unread-notification a div {
+                font-weight: bold;
+            }
+
+        #notification-menu {
+            min-width: 320px;
+            right: 0;
+            left: auto;
+        }
+        /* END NOTIFICATION STYLES */
+    </style>
+</head>
+<body>
+    @if (Session["UserId"] == null && Session["AdminId"] == null)
+    {
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+            <div class="container">
+                @Html.ActionLink("🐾 PawConnect", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Adoption", "Index", "Adoption", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Lost & Found", "Index", "LostPets", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("About Us", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                    </ul>
+
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            @Html.ActionLink("Contact Admin", "ContactAdmin", "Account", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Login", "Login", "Account", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    }
+
+    @if (Session["UserId"] != null && Session["Role"] != null && Session["Role"].ToString() == "Adopter")
+    {
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+            <div class="container">
+                @Html.ActionLink("🐾 PawConnect", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">@Html.ActionLink("Dashboard", "Index", "AdopterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Browse Pets", "Index", "Adoption", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Post a Pet", "PostPet", "AdopterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("My Pets", "MyPets", "AdopterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("My Requests", "MyRequests", "AdopterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Pet Care Tips", "Index", "Resources", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Lost & Found", "Index", "LostPets", new { area = "" }, new { @class = "nav-link" })</li>
+                    </ul>
+
+                    <ul class="navbar-nav">
+
+                        <li class="nav-item dropdown" id="notification-dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" style="position:relative;">
+                                <i class="fas fa-bell"></i>
+                                @if (ViewBag.UnreadNotificationCount > 0)
+                                {
+                                    <span class="badge notification-count" id="notification-badge">
+                                        @ViewBag.UnreadNotificationCount
+                                    </span>
+                                }
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-right" id="notification-menu">
+                                @if (ViewBag.Notifications != null && ((List<PawConnect.Models.Notification>)ViewBag.Notifications).Any())
+                                {
+                                    foreach (var notif in (List<PawConnect.Models.Notification>)ViewBag.Notifications)
+                                    {
+                                        <li class="@(notif.IsRead ? "" : "unread-notification")">
+                                            <a href="@Url.Action("MyRequests", "AdopterDashboard")" data-notif-id="@notif.Id">
+                                                <small class="pull-right text-muted">@notif.DateCreated.ToString("MMM dd, h:mm tt")</small>
+                                                <div>@Html.Raw(notif.Message)</div>
+                                            </a>
+                                        </li>
+                                        <li role="separator" class="divider"></li>
+                                    }
+
+                                    <li>
+                                        <a href="#" id="mark-all-read-btn" class="text-center">
+                                            <small>Mark All as Read</small>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li><a href="#">No new notifications.</a></li>
+                                }
+                            </ul>
+                        </li>
+
+                        <li class="nav-item">
+                            <div class="user-info-card">
+                                <div class="user-name">👤 @Session["UserName"]</div>
+                                @Html.ActionLink("Logout", "Logout", "Account", new { area = "" }, new { @class = "btn-logout" })
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    }
+
+    @if (Session["UserId"] != null && Session["Role"] != null && Session["Role"].ToString() == "Shelter")
+    {
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+            <div class="container">
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">@Html.ActionLink("Dashboard", "Index", "ShelterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Post Animal", "PostAnimal", "ShelterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("My Animals", "MyShelterAnimals", "ShelterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Adoption Requests", "AdoptionRequests", "ShelterDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                    </ul>
+
+                    <div class="user-info-card">
+                        <div class="user-name">🏥 @Session["UserName"]</div>
+                        @Html.ActionLink("Logout", "Logout", "Account", new { area = "" }, new { @class = "btn-logout" })
+                    </div>
+                </div>
+            </div>
+        </nav>
+    }
+
+    @if (Session["AdminId"] != null)
+    {
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+            <div class="container">
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">@Html.ActionLink("Dashboard", "Index", "AdminDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Messages", "Messages", "AdminDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Lost Pets", "LostPetsModeration", "AdminDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Shelters", "ShelterManagement", "AdminDashboard", new { area = "" }, new { @class = "nav-link" })</li>
+                    </ul>
+
+                    <div class="user-info-card">
+                        <div class="user-name">👨‍💼 ADMIN</div>
+                        @Html.ActionLink("Logout", "Logout", "AdminDashboard", new { area = "" }, new { @class = "btn-logout" })
+                    </div>
+                </div>
+            </div>
+        </nav>
+    }
+
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - PawConnect. All rights reserved.</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+
+    <script>
+    $(document).ready(function () {
+
+        // Handle marking all as read when the button is clicked
+        $('#mark-all-read-btn').click(function (e) {
+            e.preventDefault(); // Stop the default link action
+
+            $.ajax({
+                type: "POST",
+                // Ensure this URL is correct: "MarkNotificationsAsRead" action in "AdopterDashboard" controller
+                url: "@Url.Action("MarkNotificationsAsRead", "AdopterDashboard")",
+                success: function (response) {
+                    if (response.success) {
+                        // 1. Hide the badge
+                        $('#notification-badge').hide();
+                        // 2. Remove the highlight from all items in the dropdown
+                        $('.unread-notification').removeClass('unread-notification');
+                        // Optional: Reset font weight if applied via style
+                        $('.unread-notification a div').css('font-weight', 'normal');
+                        // 3. Update the button text (optional visual feedback)
+                        $('#mark-all-read-btn small').text('All read');
+                    } else {
+                        alert('Could not mark notifications as read.');
+                    }
+                },
+                error: function () {
+                    alert('An error occurred during AJAX call.');
+                }
+            });
+        });
+
+    });
+    </script>
+</body>
+</html>

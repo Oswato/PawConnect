@@ -1,0 +1,202 @@
+﻿@model IEnumerable<PawConnect.Models.Pet>
+
+@{
+    ViewBag.Title = "Browse Available Pets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .filter-card {
+        background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+        .filter-card h5 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .filter-card .form-label {
+            color: white;
+            font-weight: 500;
+        }
+
+        .filter-card .form-control,
+        .filter-card .form-select {
+            border-radius: 8px;
+            border: none;
+        }
+
+    .pet-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+    }
+
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+    .pet-image {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        background: #f0f0f0;
+    }
+
+    .pet-type-badge {
+        display: inline-block;
+        background: #ffc96d;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1>🐾 Find Your Perfect Companion</h1>
+            <p class="text-muted">Browse available pets and use filters to find your match</p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-card">
+        <h5>🔍 Search & Filter Options</h5>
+        <form method="get" action="@Url.Action("BrowseAnimals", "Adopter")">
+            <div class="row">
+                <!-- Search Term -->
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Search by Name</label>
+                    <input type="text" name="searchTerm" class="form-control"
+                           placeholder="Pet name..." value="@ViewBag.SearchTerm" />
+                </div>
+
+                <!-- Pet Type -->
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Pet Type</label>
+                    <select name="petType" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="Dog" @(ViewBag.PetType == "Dog" ? "selected" : "")>🐕 Dog</option>
+                        <option value="Cat" @(ViewBag.PetType == "Cat" ? "selected" : "")>🐱 Cat</option>
+                        <option value="Bird" @(ViewBag.PetType == "Bird" ? "selected" : "")>🐦 Bird</option>
+                        <option value="Rabbit" @(ViewBag.PetType == "Rabbit" ? "selected" : "")>🐰 Rabbit</option>
+                        <option value="Fish" @(ViewBag.PetType == "Fish" ? "selected" : "")>🐠 Fish</option>
+                        <option value="Other" @(ViewBag.PetType == "Other" ? "selected" : "")>Other</option>
+                    </select>
+                </div>
+
+                <!-- Breed -->
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Breed</label>
+                    <input type="text" name="breed" class="form-control"
+                           placeholder="Any breed..." value="@ViewBag.Breed" />
+                </div>
+
+                <!-- Location -->
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" class="form-control"
+                           placeholder="City or area..." value="@ViewBag.Location" />
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Min Age -->
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Min Age (years)</label>
+                    <input type="number" name="minAge" class="form-control"
+                           placeholder="0" min="0" value="@ViewBag.MinAge" />
+                </div>
+
+                <!-- Max Age -->
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Max Age (years)</label>
+                    <input type="number" name="maxAge" class="form-control"
+                           placeholder="20" min="0" value="@ViewBag.MaxAge" />
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-6 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-light me-2">
+                        🔍 Search
+                    </button>
+                    <a href="@Url.Action("BrowseAnimals", "Adopter")" class="btn btn-outline-light">
+                        🔄 Clear Filters
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Count -->
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h5>Found @Model.Count() pet(s) available for adoption</h5>
+        </div>
+    </div>
+
+    <!-- Pet Cards -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+            @foreach (var pet in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrEmpty(pet.ImageUrl))
+                        {
+                            <img src="@Url.Content(pet.ImageUrl)" class="card-img-top"
+                                 alt="@pet.PetName" style="height: 250px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                                 style="height: 250px;">
+                                <span class="text-white fs-1">🐾</span>
+                            </div>
+                        }
+                        <div class="card-body">
+                            <h5 class="card-title">@pet.PetName</h5>
+                            <p class="text-muted mb-2">
+                                <strong>Type:</strong> @pet.PetType | <strong>Breed:</strong> @pet.Breed
+                            </p>
+                            <p class="text-muted mb-2">
+                                <strong>Age:</strong> @pet.Age years old
+                            </p>
+                            <p class="text-muted mb-2">
+                                <strong>Location:</strong> @pet.Location
+                            </p>
+                            <p class="card-text">@(pet.Description?.Length > 100 ? pet.Description.Substring(0, 100) + "..." : pet.Description)</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success">@pet.AvailableCount Available</span>
+                                @Html.ActionLink("View Details", "AnimalDetails", "Adopter", new { id = pet.Id }, new { @class = "btn btn-primary btn-sm" })
+                            </div>
+                        </div>
+                        <div class="card-footer text-muted">
+                            <small>Posted on @pet.DatePosted.ToString("MMM dd, yyyy")</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle fs-3"></i>
+            <h4 class="mt-3">No pets found matching your criteria</h4>
+            <p>Try adjusting your filters or check back later for new pets!</p>
+            <a href="@Url.Action("BrowseAnimals", "Adopter")" class="btn btn-primary">View All Pets</a>
+        </div>
+    }
+</div>

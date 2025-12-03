@@ -1,0 +1,256 @@
+﻿@model List<PawConnect.Models.LostPet>
+@{
+    ViewBag.Title = "Lost & Found - Help Find Missing Pets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .lostfound-header {
+        background: linear-gradient(135deg, #ff9d4f 0%, #ff8c42 100%);
+        color: white;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .lost-filter-section {
+        padding: 30px 20px;
+        background: #f8f9fa;
+    }
+
+    .lost-pet-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        margin-bottom: 30px;
+        border-left: 5px solid #ff9d4f;
+    }
+
+    .lost-pet-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .lost-pet-content {
+        display: flex;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .lost-pet-image {
+        width: 200px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .lost-pet-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .lost-badge {
+        display: inline-block;
+        background: #ff6b6b;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        width: fit-content;
+    }
+
+    .lost-pet-name {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .lost-details {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+    }
+
+    .lost-details p {
+        margin: 8px 0;
+    }
+
+    .founder-info {
+        background: #f0f0f0;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+
+    .founder-info h6 {
+        margin: 0 0 10px 0;
+        color: #333;
+        font-weight: bold;
+    }
+
+    .founder-contact {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .founder-contact p {
+        margin: 5px 0;
+    }
+
+    .btn-help {
+        background: #4a90e2;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.3s ease;
+        margin-right: 10px;
+    }
+
+    .btn-help:hover {
+        background: #357abd;
+        color: white;
+    }
+
+    .search-area {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .search-area input,
+    .search-area select {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        margin-right: 10px;
+    }
+
+    .report-btn {
+        background: #ff9d4f;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+        font-weight: bold;
+        margin-bottom: 20px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .report-btn:hover {
+        background: #ff8c42;
+        color: white;
+    }
+
+   (max-width: 768px) {
+        .lost-pet-content {
+            flex-direction: column;
+        }
+
+        .lost-pet-image {
+            width: 100%;
+        }
+    }
+</style>
+
+<section class="lostfound-header">
+    <div class="container">
+        <h1>🔍 Lost & Found</h1>
+        <p>Help reunite lost pets with their owners</p>
+    </div>
+</section>
+
+<section class="lost-filter-section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>Missing Pets Alerts</h3>
+            @if (Session["UserId"] != null && Session["Role"].ToString() == "Adopter")
+            {
+                <a href="@Url.Action("ReportLostPet", "LostPets")" class="report-btn">📝 Report a Lost Pet</a>
+            }
+        </div>
+
+        <div class="search-area">
+            <form method="get" action="@Url.Action("Search", "LostPets")" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" name="location" placeholder="Search by location..." style="width: 250px;" />
+                <select name="petType">
+                    <option value="">All Pet Types</option>
+                    <option value="Dog">Dog</option>
+                    <option value="Cat">Cat</option>
+                    <option value="Bird">Bird</option>
+                    <option value="Fish">Fish</option>
+                    <option value="Bunny">Bunny</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 40px 20px;">
+    <div class="container">
+        @if (Model != null && Model.Count > 0)
+        {
+            foreach (var lostPet in Model)
+            {
+                <div class="lost-pet-card">
+                    <div class="lost-pet-content">
+                        <img src="@lostPet.ImageUrl" alt="@lostPet.PetName" class="lost-pet-image" onerror="this.src='/Images/default-pet.jpg'" />
+
+                        <div class="lost-pet-info">
+                            <div>
+                                <div class="lost-badge">⚠️ MISSING</div>
+                                <h3 class="lost-pet-name">@lostPet.PetName</h3>
+
+                                <div class="lost-details">
+                                    <p><strong>Type:</strong> @lostPet.PetType</p>
+                                    <p><strong>Breed:</strong> @(string.IsNullOrEmpty(lostPet.Breed) ? "Unknown" : lostPet.Breed)</p>
+                                    <p><strong>Last Seen:</strong> @lostPet.LastSeenLocation</p>
+                                    <p><strong>Date Lost:</strong> @lostPet.DateLost.ToString("MMM dd, yyyy")</p>
+                                    <p><strong>Description:</strong> @lostPet.Description</p>
+                                </div>
+
+                                <div class="founder-info">
+                                    <h6>📞 Contact Information</h6>
+                                    <div class="founder-contact">
+                                        <p><strong>Owner:</strong> @lostPet.FounderName</p>
+                                        <p><strong>Email:</strong> <a href="mailto:@lostPet.FounderEmail">@lostPet.FounderEmail</a></p>
+                                        @if (!string.IsNullOrEmpty(lostPet.FounderPhone))
+                                        {
+                                            <p><strong>Phone:</strong> <a href="tel:@lostPet.FounderPhone">@lostPet.FounderPhone</a></p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <a href="@Url.Action("Details", "LostPets", new { id = lostPet.Id })" class="btn-help">View Details</a>
+                                @if (Session["UserId"] != null)
+                                {
+                                    <a href="mailto:@lostPet.FounderEmail?subject=I found @lostPet.PetName!" class="btn-help" style="background: #27ae60;">📧 Help</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center" style="padding: 40px;">
+                <h3>✅ No missing pets reported</h3>
+                <p style="color: #666;">Great news! All reported pets have been found or returned home.</p>
+            </div>
+        }
+    </div>
+</section>

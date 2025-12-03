@@ -1,0 +1,63 @@
+﻿@model List<PawConnect.Models.Pet>
+@{
+    ViewBag.Title = "My Pets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>My Pets</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            @Html.ActionLink("Post New Pet", "PostPet", "AdopterDashboard", null, new { @class = "btn btn-success" })
+        </div>
+    </div>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="row">
+            @foreach (var pet in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@pet.PetName</h5>
+                            <p class="card-text">
+                                <strong>Type:</strong> @pet.PetType<br />
+                                <strong>Breed:</strong> @(string.IsNullOrEmpty(pet.Breed) ? "N/A" : pet.Breed)<br />
+                                <strong>Age:</strong> @pet.Age years<br />
+                                <strong>Status:</strong> <span class="badge bg-@(pet.Status == "Available" ? "success" : pet.Status == "Adopted" ? "primary" : "warning")">@pet.Status</span><br />
+                                <strong>Location:</strong> @(string.IsNullOrEmpty(pet.Location) ? "N/A" : pet.Location)<br />
+                                <strong>Posted:</strong> @pet.DatePosted.ToString("MMM dd, yyyy")
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">@pet.Description</small>
+                            </p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            @Html.ActionLink("View", "PetDetails", "AdopterDashboard", new { id = pet.Id }, new { @class = "btn btn-info btn-sm" })
+                            @Html.ActionLink("Edit", "EditPet", "AdopterDashboard", new { id = pet.Id }, new { @class = "btn btn-warning btn-sm" })
+                            @using (Html.BeginForm("DeletePet", "AdopterDashboard", FormMethod.Post, new { style = "display:inline;" }))
+                            {
+                                @Html.Hidden("id", pet.Id)
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this pet?')">Delete</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            You haven't posted any pets yet.
+            @Html.ActionLink("Post your first pet", "PostPet", "AdopterDashboard")
+        </div>
+    }
+
+    <div class="mt-4">
+        @Html.ActionLink("← Back to Dashboard", "Index", "AdopterDashboard", null, new { @class = "btn btn-outline-secondary" })
+    </div>
+</div>

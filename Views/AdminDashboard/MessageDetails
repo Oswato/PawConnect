@@ -1,0 +1,47 @@
+.cshtml
+@model PawConnect.Models.AdminMessage
+
+@{
+    ViewBag.Title = "Message Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Message Details</h2>
+
+<div class="message-details-container">
+    @if (Model != null)
+    {
+        <div class="message-header">
+            <h3>@Model.Subject</h3>
+            <p><strong>From:</strong> @Model.UserName (@Model.UserEmail)</p>
+            <p><strong>Category:</strong> <span class="badge">@Model.Category</span></p>
+            <p><strong>Status:</strong> <span class="badge badge-@Model.Status.ToLower()">@Model.Status</span></p>
+            <p><strong>Date Sent:</strong> @Model.DateSent.ToString("MMM dd, yyyy HH:mm")</p>
+            @if (Model.DateResponded.HasValue)
+            {
+                <p><strong>Date Responded:</strong> @Model.DateResponded.Value.ToString("MMM dd, yyyy HH:mm")</p>
+            }
+        </div>
+
+        <div class="message-body">
+            <h4>Message:</h4>
+            <p>@Model.Message</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.AdminResponse))
+        {
+            <div class="admin-response">
+                <h4>Admin Response:</h4>
+                <p>@Model.AdminResponse</p>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="alert alert-warning">Message not found.</p>
+    }
+</div>
+
+<div class="actions">
+    @Html.ActionLink("Back to Messages", "Messages", "AdminDashboard", new { @class = "btn btn-secondary" })
+</div>

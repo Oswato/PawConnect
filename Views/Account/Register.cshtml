@@ -1,0 +1,83 @@
+﻿@{
+    ViewBag.Title = "Register";
+}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">PawConnect</h2>
+                <h5 class="text-center text-muted mb-4">Create Your Account</h5>
+
+                @if (!string.IsNullOrEmpty(ViewBag.Message))
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        @ViewBag.Message
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <section id="registerForm">
+                    @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "", role = "form", novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="mb-3">
+                            @Html.Label("Account Type", new { @class = "form-label" })
+                            <select name="role" class="form-select" required>
+                                <option value="">-- Select Account Type --</option>
+                                <option value="Adopter">Adopter (Looking for a pet)</option>
+                                <option value="Shelter">Shelter (Post pets for adoption)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Full Name", new { @class = "form-label" })
+                            @Html.TextBox("FullName", null, new { @class = "form-control", placeholder = "Enter your full name", required = "required" })
+                            @Html.ValidationMessage("FullName", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Email Address", new { @class = "form-label" })
+                            @Html.TextBox("Email", null, new { @class = "form-control", placeholder = "Enter your email", type = "email", required = "required" })
+                            @Html.ValidationMessage("Email", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Username", new { @class = "form-label" })
+                            @Html.TextBox("UserName", null, new { @class = "form-control", placeholder = "Choose a username", required = "required" })
+                            @Html.ValidationMessage("UserName", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Password", new { @class = "form-label" })
+                            @Html.Password("Password", null, new { @class = "form-control", placeholder = "At least 6 characters", required = "required" })
+                            @Html.ValidationMessage("Password", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Confirm Password", new { @class = "form-label" })
+                            @Html.Password("ConfirmPassword", null, new { @class = "form-control", placeholder = "Re-enter your password", required = "required" })
+                            @Html.ValidationMessage("ConfirmPassword", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="submit" value="Create Account" class="btn btn-success w-100" />
+                        </div>
+                    }
+                </section>
+
+                <hr />
+
+                <div class="text-center">
+                    <p class="text-muted small">Already have an account?</p>
+                    @Html.ActionLink("Sign In", "Login", "Account", null, new { @class = "btn btn-outline-primary w-100" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

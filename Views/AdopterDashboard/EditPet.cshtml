@@ -1,0 +1,81 @@
+﻿@model PawConnect.Models.Pet
+@{
+    ViewBag.Title = "Edit Pet Listing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="mb-4">✏️ Edit Pet Listing</h2>
+
+                    @if (!string.IsNullOrEmpty(ViewBag.Message))
+                    {
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            @ViewBag.Message
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @using (Html.BeginForm("EditPet", "AdopterDashboard", FormMethod.Post, new { @class = "", role = "form" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("id", Model.Id)
+
+                        <div class="mb-3">
+                            @Html.Label("Pet Name", new { @class = "form-label" })
+                            @Html.TextBox("petName", Model.PetName, new { @class = "form-control", required = "required" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Pet Type", new { @class = "form-label" })
+                            <select name="petType" class="form-select" required>
+                                <option value="Dog" @(Model.PetType == "Dog" ? "selected" : "")>Dog</option>
+                                <option value="Cat" @(Model.PetType == "Cat" ? "selected" : "")>Cat</option>
+                                <option value="Bird" @(Model.PetType == "Bird" ? "selected" : "")>Bird</option>
+                                <option value="Fish" @(Model.PetType == "Fish" ? "selected" : "")>Fish</option>
+                                <option value="Bunny" @(Model.PetType == "Bunny" ? "selected" : "")>Bunny</option>
+                                <option value="Other" @(Model.PetType == "Other" ? "selected" : "")>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Breed", new { @class = "form-label" })
+                            @Html.TextBox("breed", Model.Breed, new { @class = "form-control" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Age (in years)", new { @class = "form-label" })
+                            @Html.TextBox("age", Model.Age, new { @class = "form-control", type = "number" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Description", new { @class = "form-label" })
+                            @Html.TextArea("description", Model.Description, new { @class = "form-control", rows = 5, required = "required" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Location", new { @class = "form-label" })
+                            @Html.TextBox("location", Model.Location, new { @class = "form-control" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.Label("Number Available", new { @class = "form-label" })
+                            @Html.TextBox("availableCount", Model.AvailableCount, new { @class = "form-control", type = "number", min = "0", required = "required" })
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="submit" value="Update Pet" class="btn btn-primary w-100" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="mt-3">
+                @Html.ActionLink("← Back to My Pets", "MyPets", "AdopterDashboard", null, new { @class = "btn btn-outline-secondary" })
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,76 @@
+﻿@model List<Article>
+@{
+    ViewBag.Title = "Pet Care Resources";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .resource-header {
+        background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+        color: white;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .article-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+        .article-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+    .article-category {
+        display: inline-block;
+        background: #ffc96d;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .article-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .article-preview {
+        color: #666;
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+</style>
+
+<section class="resource-header">
+    <div class="container">
+        <h1>📚 Pet Care Resources</h1>
+        <p>Learn about pet health, nutrition, training, and grooming</p>
+    </div>
+</section>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            @if (Model != null && Model.Count > 0)
+            {
+                foreach (var article in Model)
+                {
+                    <div class="article-card">
+                        <span class="article-category">@article.Category</span>
+                        <h3 class="article-title">@article.Title</h3>
+                        <p class="article-preview">@article.Content.Substring(0, Math.Min(150, article.Content.Length))...</p>
+                        <a href="@Url.Action("Details", "Resources", new { id = article.Id })" class="btn btn-primary btn-sm">Read More →</a>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
